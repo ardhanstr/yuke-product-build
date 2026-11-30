@@ -1,0 +1,1209 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="theme-color" content="#f5a623" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="YUKE PRODUCT BUILD" />
+  <meta name="description" content="YUKE PRODUCT BUILD — simulasi perakitan sepeda listrik. Rakit 10 model, dari A01 sampai XS01!" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <title>YUKE PRODUCT BUILD — Simulasi Perakitan Sepeda Listrik</title>
+  <style>
+    :root {
+      --gold: #f5a623;
+      --gold-light: #f7c948;
+      --gold-dark: #b97a0e;
+      --gold-deep: #8a5a00;
+      --ink: #fff6e6;
+      --ink-soft: #e8d5ae;
+      --panel: rgba(18, 12, 4, 0.78);
+      --panel-solid: #1d1408;
+      --panel-border: rgba(245, 166, 35, 0.38);
+      --green: #39d353;
+      --red: #ff5d5d;
+      --shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      min-height: 100vh;
+      -webkit-tap-highlight-color: transparent;
+      background: #0d0a05;
+    }
+    /* Latar bengkel 70% + overlay gelap tipis */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background: url("assets/workshop-bg.jpg") center 38% / cover no-repeat;
+      opacity: 0.7;
+    }
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(180deg, rgba(8, 6, 3, 0.58) 0%, rgba(8, 6, 3, 0.42) 45%, rgba(8, 6, 3, 0.68) 100%);
+    }
+    h1, h2, h3, .gold-title {
+      font-family: "Arial Black", "Segoe UI Black", system-ui, sans-serif;
+      font-weight: 900;
+    }
+    button {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+    }
+    .wrap {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 14px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .hidden { display: none !important; }
+
+    /* ---------- Splash (ala YUKE CRASH, sayap mengepak) ---------- */
+    .splash {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(ellipse at 50% 36%, #2a1d07 0%, #120c04 55%, #070503 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 24px 18px;
+      text-align: center;
+      opacity: 1;
+      transition: opacity 0.45s ease;
+    }
+    .splash.hide { opacity: 0; pointer-events: none; }
+    .splash-logo {
+      position: relative;
+      width: min(72vw, 300px);
+      aspect-ratio: 1 / 1;
+      animation: splashbob 3.2s ease-in-out infinite;
+      filter: drop-shadow(0 10px 26px rgba(245, 166, 35, 0.35));
+    }
+    .splash-layer {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .splash-layer.wing-l {
+      transform-origin: 42.5% 60%;
+      animation: flap-l 1.5s ease-in-out infinite;
+    }
+    .splash-layer.wing-r {
+      transform-origin: 57.5% 60%;
+      animation: flap-r 1.5s ease-in-out infinite;
+    }
+    @keyframes flap-l {
+      0%, 100% { transform: rotate(4.5deg); }
+      50% { transform: rotate(-5.5deg); }
+    }
+    @keyframes flap-r {
+      0%, 100% { transform: rotate(-4.5deg); }
+      50% { transform: rotate(5.5deg); }
+    }
+    @keyframes splashbob {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+    .splash-title {
+      font-size: clamp(30px, 8.4vw, 44px);
+      letter-spacing: 1px;
+      margin: 6px 0 0;
+      color: var(--gold-light);
+      text-shadow: 0 2px 0 var(--gold-deep), 0 6px 22px rgba(245, 166, 35, 0.4);
+      line-height: 1.05;
+    }
+    .splash-tag {
+      margin: 0;
+      color: var(--ink-soft);
+      font-weight: 700;
+      font-size: 15px;
+    }
+    .btn-gold {
+      margin-top: 14px;
+      font-size: 19px;
+      padding: 15px 36px;
+      border-radius: 14px;
+      background: var(--gold);
+      border: 2px solid var(--gold-dark);
+      box-shadow: 0 4px 0 var(--gold-dark), 0 10px 26px rgba(245, 166, 35, 0.35);
+      color: #2a1a02;
+    }
+    .btn-gold:active { box-shadow: 0 1px 0 var(--gold-dark); transform: translateY(3px); }
+    .splash-howto {
+      margin: 10px 0 0;
+      color: #cbb37e;
+      font-size: 13px;
+      font-weight: 600;
+      max-width: 340px;
+      line-height: 1.45;
+    }
+
+    /* ---------- Header ---------- */
+    header.brand {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 2px 0;
+    }
+    header.brand img {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+    }
+    header.brand .titles { flex: 1; min-width: 0; }
+    header.brand h1 {
+      font-size: clamp(19px, 5.4vw, 26px);
+      margin: 0;
+      color: var(--gold-light);
+      text-shadow: 0 2px 0 rgba(0, 0, 0, 0.55);
+      line-height: 1.05;
+      letter-spacing: 0.5px;
+    }
+    header.brand p {
+      margin: 2px 0 0;
+      color: var(--ink-soft);
+      font-weight: 700;
+      font-size: 12.5px;
+    }
+    .icon-btn {
+      background: var(--panel);
+      border: 1.5px solid var(--panel-border);
+      color: var(--ink);
+      border-radius: 12px;
+      min-height: 44px;
+      padding: 8px 12px;
+      font-size: 13px;
+    }
+
+    /* ---------- Panel umum ---------- */
+    .panel {
+      width: 100%;
+      background: var(--panel);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 14px;
+      backdrop-filter: blur(2px);
+    }
+    .panel h2 {
+      margin: 0 0 4px;
+      font-size: 21px;
+      color: var(--gold-light);
+    }
+    .panel .sub {
+      margin: 0 0 12px;
+      color: var(--ink-soft);
+      font-weight: 600;
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    /* ---------- Level select ---------- */
+    .level-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .level-card {
+      background: linear-gradient(160deg, rgba(245, 166, 35, 0.16), rgba(255, 255, 255, 0.04));
+      border: 1.5px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 12px 10px 10px;
+      text-align: center;
+      color: var(--ink);
+      position: relative;
+      min-height: 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .level-card:active { transform: scale(0.97); }
+    .level-card .bike-mini { width: 74px; height: 44px; }
+    .level-card .model {
+      font-family: "Arial Black", system-ui, sans-serif;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--gold-light);
+      line-height: 1;
+    }
+    .level-card .desc { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+    .level-card .meta { font-size: 11.5px; font-weight: 700; color: var(--ink); opacity: 0.85; }
+    .level-card .stars { font-size: 17px; letter-spacing: 2px; color: var(--gold-light); line-height: 1.1; }
+    .level-card .stars .off { color: rgba(255, 255, 255, 0.28); }
+    .level-card.locked {
+      opacity: 0.55;
+      filter: grayscale(0.6);
+    }
+    .level-card .lock {
+      position: absolute;
+      top: 8px;
+      right: 9px;
+      width: 18px;
+      height: 18px;
+      opacity: 0.9;
+    }
+    .level-card .lock-note {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--ink-soft);
+    }
+    .total-stars {
+      width: 100%;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--gold-light);
+      padding: 2px 0 0;
+    }
+
+    /* ---------- HUD game ---------- */
+    .hud {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .hud .stat {
+      background: var(--panel);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 12px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .hud .stat .label { display: block; font-size: 11px; font-weight: 800; color: var(--ink-soft); text-transform: uppercase; letter-spacing: 0.5px; }
+    .hud .stat .value { display: block; font-family: "Arial Black", system-ui, sans-serif; font-size: 20px; font-weight: 900; line-height: 1.15; color: var(--ink); }
+    .progress-wrap { width: 100%; }
+    .progress-track {
+      height: 14px;
+      border-radius: 99px;
+      background: rgba(0, 0, 0, 0.55);
+      border: 1.5px solid var(--panel-border);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+      border-radius: 99px;
+      transition: width 0.35s ease;
+    }
+    .hint {
+      width: 100%;
+      text-align: center;
+      font-weight: 800;
+      font-size: 14.5px;
+      color: var(--gold-light);
+      min-height: 22px;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.7);
+    }
+    .hint.err { color: var(--red); }
+
+    /* ---------- Area sepeda (SVG) ---------- */
+    .bike-stage {
+      width: 100%;
+      background: var(--panel);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      padding: 8px 6px 2px;
+    }
+    #bikeSvg { width: 100%; height: auto; display: block; }
+    .part .solid { opacity: 0; transition: opacity 0.3s ease; }
+    .part.installed .solid { opacity: 1; }
+    .part.unused { display: none; }
+    .part .ghost { transition: opacity 0.3s ease; }
+    .part.installed .ghost { opacity: 0; }
+    .part .ghost-shape { stroke: var(--gold); stroke-width: 2.2; stroke-dasharray: 6 5; fill: rgba(245, 166, 35, 0.07); }
+    .part.next .ghost-shape { stroke: var(--gold-light); stroke-width: 3; animation: ghostPulse 1s ease-in-out infinite; }
+    @keyframes ghostPulse {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+    .badge circle { fill: rgba(20, 14, 6, 0.85); stroke: var(--gold); stroke-width: 1.5; }
+    .badge text {
+      fill: var(--gold-light);
+      font-family: "Arial Black", system-ui, sans-serif;
+      font-size: 12px;
+      font-weight: 900;
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+    .part.next .badge circle { fill: var(--gold); stroke: var(--gold-light); }
+    .part.next .badge text { fill: #2a1a02; }
+    .part.pop .solid { animation: popIn 0.35s ease; }
+    @keyframes popIn {
+      0% { transform: scale(0.6); opacity: 0; }
+      70% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    #bikeSvg.test .spokes-rear { animation: spin 0.55s linear infinite; transform-box: view-box; transform-origin: 95px 195px; }
+    #bikeSvg.test .spokes-front { animation: spin 0.55s linear infinite; transform-box: view-box; transform-origin: 305px 195px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    #bikeSvg.test #bikeAll { animation: ride 1.5s ease-in-out; }
+    @keyframes ride {
+      0% { transform: translateX(0); }
+      25% { transform: translateX(12px) translateY(-3px); }
+      55% { transform: translateX(-5px) translateY(0); }
+      100% { transform: translateX(0); }
+    }
+    #bikeSvg.test .display-screen { fill: #7cfc9a; }
+    #bikeSvg.test .lamp-glow { opacity: 1; }
+    .lamp-glow { opacity: 0; transition: opacity 0.4s ease; }
+
+    /* ---------- Tray part ---------- */
+    .tray-title {
+      width: 100%;
+      font-weight: 800;
+      font-size: 13px;
+      color: var(--ink-soft);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-top: 2px;
+    }
+    .tray {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .part-btn {
+      background: linear-gradient(160deg, rgba(245, 166, 35, 0.2), rgba(255, 255, 255, 0.05));
+      border: 1.5px solid var(--panel-border);
+      color: var(--ink);
+      border-radius: 12px;
+      min-height: 52px;
+      padding: 10px 8px;
+      font-size: 15px;
+      text-align: center;
+    }
+    .part-btn:active { transform: scale(0.97); }
+    .part-btn.done {
+      opacity: 0.45;
+      background: rgba(57, 211, 83, 0.16);
+      border-color: rgba(57, 211, 83, 0.5);
+    }
+    .part-btn.shake { animation: shake 0.35s ease; border-color: var(--red); }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+    .game-actions {
+      width: 100%;
+      display: flex;
+      gap: 8px;
+    }
+    .game-actions .icon-btn { flex: 1; }
+
+    /* ---------- Layar sukses ---------- */
+    .win-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(5, 3, 1, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .win-card {
+      width: min(92vw, 420px);
+      background: linear-gradient(170deg, #2a1d07, #171006);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.7);
+      padding: 22px 18px;
+      text-align: center;
+    }
+    .win-card h2 {
+      margin: 0;
+      font-size: 26px;
+      color: var(--gold-light);
+      text-shadow: 0 2px 0 var(--gold-deep);
+    }
+    .win-stars { font-size: 46px; letter-spacing: 6px; color: var(--gold-light); margin: 8px 0 2px; }
+    .win-stars .off { color: rgba(255, 255, 255, 0.22); }
+    .win-stars span { display: inline-block; animation: starPop 0.45s ease both; }
+    .win-stars span:nth-child(2) { animation-delay: 0.15s; }
+    .win-stars span:nth-child(3) { animation-delay: 0.3s; }
+    @keyframes starPop {
+      0% { transform: scale(0.2) rotate(-30deg); opacity: 0; }
+      70% { transform: scale(1.25); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .win-stats { color: var(--ink-soft); font-weight: 700; font-size: 14.5px; line-height: 1.6; margin: 4px 0 14px; }
+    .win-stats b { color: var(--ink); }
+    .win-btns { display: flex; flex-direction: column; gap: 8px; }
+    .btn-secondary {
+      background: var(--panel-solid);
+      border: 1.5px solid var(--panel-border);
+      color: var(--ink);
+      border-radius: 12px;
+      min-height: 50px;
+      padding: 12px;
+      font-size: 15px;
+    }
+    .install-card {
+      width: 100%;
+      background: var(--panel);
+      border: 1.5px solid var(--panel-border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .install-card p { margin: 0; flex: 1; font-size: 13px; font-weight: 700; color: var(--ink-soft); line-height: 1.4; }
+    .install-card .icon-btn { flex-shrink: 0; }
+    .footer-note {
+      width: 100%;
+      text-align: center;
+      color: rgba(232, 213, 174, 0.75);
+      font-size: 12px;
+      font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .splash-logo, .splash-layer.wing-l, .splash-layer.wing-r { animation: none; }
+      .splash { transition-duration: 0.05s; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Splash ala YUKE CRASH -->
+  <div class="splash" id="splash" role="dialog" aria-modal="true" aria-label="Selamat datang di YUKE PRODUCT BUILD">
+    <div class="splash-logo" aria-hidden="true">
+      <img class="splash-layer wing-l" src="assets/logo-wing-l.png" alt="" draggable="false" />
+      <img class="splash-layer wing-r" src="assets/logo-wing-r.png" alt="" draggable="false" />
+      <img class="splash-layer core" src="assets/logo-core.png" alt="" draggable="false" />
+    </div>
+    <h2 class="splash-title">YUKE PRODUCT BUILD</h2>
+    <p class="splash-tag">Simulasi Perakitan Sepeda Listrik</p>
+    <button type="button" class="btn-gold" id="splashPlay">Mulai Rakit</button>
+    <p class="splash-howto">Ketuk part sesuai urutan nomornya, rakit sepedanya sampai jadi, lalu tes jalan. 10 model menantimu — dari A01 sampai XS01!</p>
+  </div>
+
+  <main class="wrap">
+    <header class="brand">
+      <img src="assets/logo.png" alt="Logo YUKE — huruf Y emas bersayap" />
+      <div class="titles">
+        <h1>YUKE PRODUCT BUILD</h1>
+        <p>Simulasi Perakitan Sepeda Listrik</p>
+      </div>
+      <button type="button" class="icon-btn" id="soundBtn">Suara: Nyala</button>
+    </header>
+
+    <!-- Layar pilih level -->
+    <section id="screen-levels" class="panel">
+      <h2>Pilih Model</h2>
+      <p class="sub">Rakit sepeda listriknya dari nol. Selesaikan satu model buat buka model berikutnya. Makin ke kanan, makin banyak part-nya!</p>
+      <div class="level-grid" id="levelGrid"></div>
+      <div class="total-stars" id="totalStars"></div>
+    </section>
+
+    <div class="install-card hidden" id="installCard">
+      <p>Pasang sebagai aplikasi biar bisa main offline kapan aja, langsung dari layar utama HP.</p>
+      <button type="button" class="icon-btn" id="installBtn">Pasang Aplikasi</button>
+    </div>
+
+    <!-- Layar game -->
+    <section id="screen-game" class="hidden" style="width:100%; display:flex; flex-direction:column; align-items:center; gap:10px;">
+      <div class="hud">
+        <div class="stat"><span class="label">Model</span><span class="value" id="hudModel">A01</span></div>
+        <div class="stat"><span class="label">Waktu</span><span class="value" id="hudTime">00:00</span></div>
+        <div class="stat"><span class="label">Skor</span><span class="value" id="hudScore">0</span></div>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="hint" id="hintText">Ketuk part pertama!</div>
+
+      <div class="bike-stage">
+        <svg id="bikeSvg" viewBox="0 0 400 280" role="img" aria-label="Sepeda listrik yang sedang dirakit">
+          <g id="bikeAll">
+            <!-- garis tanah -->
+            <line x1="16" y1="247" x2="384" y2="247" stroke="rgba(255,246,230,0.35)" stroke-width="2" stroke-dasharray="10 8" />
+
+            <!-- ============ RANGKA ============ -->
+            <g class="part" data-part="rangka">
+              <g class="ghost">
+                <g class="ghost-shape" fill="none">
+                  <path d="M295,128 L185,195" />
+                  <path d="M283,102 L162,96" />
+                  <path d="M162,96 L185,195" />
+                  <path d="M185,195 L95,195" />
+                  <path d="M160,100 L95,195" />
+                  <path d="M288,112 L305,195" />
+                  <path d="M283,100 L296,132" />
+                </g>
+                <g class="badge" transform="translate(225,130)"><circle r="11" /><text class="badge-num">1</text></g>
+              </g>
+              <g class="solid" stroke="#232323" stroke-width="7" stroke-linecap="round" fill="none">
+                <path d="M295,128 L185,195" />
+                <path d="M283,102 L162,96" />
+                <path d="M162,96 L185,195" />
+                <path d="M185,195 L95,195" />
+                <path d="M160,100 L95,195" />
+                <path d="M288,112 L305,195" stroke-width="6" />
+                <path d="M283,100 L296,132" stroke-width="9" />
+                <circle cx="185" cy="195" r="9" fill="#232323" stroke="none" />
+                <path d="M185,195 L199,213" stroke-width="4" />
+                <rect x="194" y="211" width="14" height="6" rx="2" fill="#232323" stroke="none" />
+              </g>
+            </g>
+
+            <!-- ============ RODA BELAKANG ============ -->
+            <g class="part" data-part="rodaBelakang">
+              <g class="ghost">
+                <circle class="ghost-shape" cx="95" cy="195" r="52" />
+                <circle class="ghost-shape" cx="95" cy="195" r="41" />
+                <g class="badge" transform="translate(95,138)"><circle r="11" /><text class="badge-num">2</text></g>
+              </g>
+              <g class="solid">
+                <circle cx="95" cy="195" r="52" fill="none" stroke="#141414" stroke-width="11" />
+                <circle cx="95" cy="195" r="41" fill="none" stroke="#9aa0a6" stroke-width="3.5" />
+                <g class="spokes-rear" stroke="#c8ccd0" stroke-width="2">
+                  <line x1="95" y1="195" x2="95" y2="154" />
+                  <line x1="95" y1="195" x2="130" y2="175" />
+                  <line x1="95" y1="195" x2="130" y2="215" />
+                  <line x1="95" y1="195" x2="95" y2="236" />
+                  <line x1="95" y1="195" x2="60" y2="215" />
+                  <line x1="95" y1="195" x2="60" y2="175" />
+                </g>
+                <circle cx="95" cy="195" r="7" fill="#444" stroke="#999" stroke-width="1.5" />
+              </g>
+            </g>
+
+            <!-- ============ MOTOR HUB ============ -->
+            <g class="part" data-part="motor">
+              <g class="ghost">
+                <circle class="ghost-shape" cx="95" cy="195" r="20" />
+                <g class="badge" transform="translate(95,195)"><circle r="11" /><text class="badge-num">3</text></g>
+              </g>
+              <g class="solid">
+                <circle cx="95" cy="195" r="20" fill="#1c1c1c" stroke="#f5a623" stroke-width="2.5" />
+                <circle cx="95" cy="195" r="9" fill="#555" stroke="#bbb" stroke-width="1.5" />
+                <circle cx="95" cy="183" r="1.8" fill="#f5a623" />
+                <circle cx="95" cy="207" r="1.8" fill="#f5a623" />
+                <circle cx="83" cy="195" r="1.8" fill="#f5a623" />
+                <circle cx="107" cy="195" r="1.8" fill="#f5a623" />
+              </g>
+            </g>
+
+            <!-- ============ RODA DEPAN ============ -->
+            <g class="part" data-part="rodaDepan">
+              <g class="ghost">
+                <circle class="ghost-shape" cx="305" cy="195" r="52" />
+                <circle class="ghost-shape" cx="305" cy="195" r="41" />
+                <g class="badge" transform="translate(305,138)"><circle r="11" /><text class="badge-num">4</text></g>
+              </g>
+              <g class="solid">
+                <circle cx="305" cy="195" r="52" fill="none" stroke="#141414" stroke-width="11" />
+                <circle cx="305" cy="195" r="41" fill="none" stroke="#9aa0a6" stroke-width="3.5" />
+                <g class="spokes-front" stroke="#c8ccd0" stroke-width="2">
+                  <line x1="305" y1="195" x2="305" y2="154" />
+                  <line x1="305" y1="195" x2="340" y2="175" />
+                  <line x1="305" y1="195" x2="340" y2="215" />
+                  <line x1="305" y1="195" x2="305" y2="236" />
+                  <line x1="305" y1="195" x2="270" y2="215" />
+                  <line x1="305" y1="195" x2="270" y2="175" />
+                </g>
+                <circle cx="305" cy="195" r="7" fill="#444" stroke="#999" stroke-width="1.5" />
+              </g>
+            </g>
+
+            <!-- ============ REM DEPAN ============ -->
+            <g class="part" data-part="remDepan">
+              <g class="ghost">
+                <path class="ghost-shape" d="M296,146 Q305,136 314,146" fill="none" />
+                <g class="badge" transform="translate(340,120)"><circle r="11" /><text class="badge-num">5</text></g>
+              </g>
+              <g class="solid" stroke="#b03a2e" stroke-width="5" stroke-linecap="round" fill="none">
+                <path d="M296,146 Q305,136 314,146" />
+                <circle cx="305" cy="143" r="3" fill="#b03a2e" stroke="none" />
+              </g>
+            </g>
+
+            <!-- ============ REM BELAKANG ============ -->
+            <g class="part" data-part="remBelakang">
+              <g class="ghost">
+                <path class="ghost-shape" d="M86,146 Q95,136 104,146" fill="none" />
+                <g class="badge" transform="translate(58,128)"><circle r="11" /><text class="badge-num">6</text></g>
+              </g>
+              <g class="solid" stroke="#b03a2e" stroke-width="5" stroke-linecap="round" fill="none">
+                <path d="M86,146 Q95,136 104,146" />
+                <circle cx="95" cy="143" r="3" fill="#b03a2e" stroke="none" />
+              </g>
+            </g>
+
+            <!-- ============ BATERAI ============ -->
+            <g class="part" data-part="baterai">
+              <g class="ghost">
+                <g transform="rotate(-31 240 161)">
+                  <rect class="ghost-shape" x="205" y="148" width="70" height="26" rx="8" />
+                </g>
+                <g class="badge" transform="translate(262,140)"><circle r="11" /><text class="badge-num">7</text></g>
+              </g>
+              <g class="solid">
+                <g transform="rotate(-31 240 161)">
+                  <rect x="205" y="148" width="70" height="26" rx="8" fill="#1f6feb" stroke="#0b3d91" stroke-width="2" />
+                  <rect x="212" y="155" width="34" height="12" rx="3" fill="#7fb3ff" opacity="0.85" />
+                  <rect x="262" y="156" width="6" height="10" rx="2" fill="#f5a623" />
+                </g>
+              </g>
+            </g>
+
+            <!-- ============ CONTROLLER ============ -->
+            <g class="part" data-part="controller">
+              <g class="ghost">
+                <rect class="ghost-shape" x="190" y="170" width="32" height="16" rx="4" />
+                <g class="badge" transform="translate(206,156)"><circle r="11" /><text class="badge-num">8</text></g>
+              </g>
+              <g class="solid">
+                <rect x="190" y="170" width="32" height="16" rx="4" fill="#333" stroke="#777" stroke-width="1.5" />
+                <circle cx="197" cy="178" r="2.5" fill="#39d353" />
+                <circle cx="206" cy="178" r="2.5" fill="#f5a623" />
+                <circle cx="215" cy="178" r="2.5" fill="#e5484d" />
+              </g>
+            </g>
+
+            <!-- ============ KABEL ============ -->
+            <g class="part" data-part="kabel">
+              <g class="ghost">
+                <path class="ghost-shape" d="M282,72 C260,100 240,140 212,172" fill="none" />
+                <path class="ghost-shape" d="M282,72 C270,110 250,150 218,176" fill="none" />
+                <g class="badge" transform="translate(262,100)"><circle r="11" /><text class="badge-num">9</text></g>
+              </g>
+              <g class="solid" fill="none" stroke-linecap="round">
+                <path d="M282,72 C260,100 240,140 212,172" stroke="#e5484d" stroke-width="2.5" />
+                <path d="M282,72 C270,110 250,150 218,176" stroke="#f5a623" stroke-width="2.5" />
+              </g>
+            </g>
+
+            <!-- ============ STANG ============ -->
+            <g class="part" data-part="stang">
+              <g class="ghost">
+                <g class="ghost-shape" fill="none">
+                  <path d="M285,100 L276,76" />
+                  <path d="M250,76 L302,76" />
+                </g>
+                <g class="badge" transform="translate(252,58)"><circle r="11" /><text class="badge-num">10</text></g>
+              </g>
+              <g class="solid" stroke="#232323" stroke-linecap="round" fill="none">
+                <path d="M285,100 L276,76" stroke-width="6" />
+                <path d="M250,76 L302,76" stroke-width="5" />
+                <circle cx="252" cy="76" r="4.5" fill="#232323" stroke="none" />
+                <circle cx="300" cy="76" r="4.5" fill="#232323" stroke="none" />
+              </g>
+            </g>
+
+            <!-- ============ JOK ============ -->
+            <g class="part" data-part="jok">
+              <g class="ghost">
+                <g class="ghost-shape" fill="none">
+                  <path d="M162,96 L156,78" />
+                  <path d="M138,78 Q156,70 176,78" />
+                </g>
+                <g class="badge" transform="translate(158,56)"><circle r="11" /><text class="badge-num">11</text></g>
+              </g>
+              <g class="solid" stroke="#232323" stroke-linecap="round" fill="none">
+                <path d="M162,96 L156,78" stroke-width="5" />
+                <path d="M138,78 Q156,69 176,78" stroke-width="6" />
+              </g>
+            </g>
+
+            <!-- ============ DISPLAY ============ -->
+            <g class="part" data-part="display">
+              <g class="ghost">
+                <rect class="ghost-shape" x="272" y="54" width="30" height="18" rx="4" />
+                <g class="badge" transform="translate(300,38)"><circle r="11" /><text class="badge-num">12</text></g>
+              </g>
+              <g class="solid">
+                <rect x="272" y="54" width="30" height="18" rx="4" fill="#111" stroke="#888" stroke-width="1.5" />
+                <rect class="display-screen" x="276" y="58" width="22" height="10" rx="2" fill="#0a2e12" />
+              </g>
+            </g>
+
+            <!-- ============ LAMPU ============ -->
+            <g class="part" data-part="lampu">
+              <g class="ghost">
+                <circle class="ghost-shape" cx="302" cy="104" r="8" />
+                <g class="badge" transform="translate(308,90)"><circle r="11" /><text class="badge-num">13</text></g>
+              </g>
+              <g class="solid">
+                <line x1="296" y1="110" x2="302" y2="104" stroke="#232323" stroke-width="3" />
+                <circle cx="302" cy="104" r="7" fill="#ffd75e" stroke="#b97a0e" stroke-width="2" />
+                <circle class="lamp-glow" cx="302" cy="104" r="14" fill="#ffd75e" opacity="0.35" />
+              </g>
+            </g>
+
+            <!-- ============ STANDAR ============ -->
+            <g class="part" data-part="standar">
+              <g class="ghost">
+                <path class="ghost-shape" d="M185,195 L148,247" fill="none" />
+                <g class="badge" transform="translate(136,238)"><circle r="11" /><text class="badge-num">14</text></g>
+              </g>
+              <g class="solid" stroke="#232323" stroke-linecap="round" fill="none">
+                <path d="M185,195 L148,247" stroke-width="5" />
+                <path d="M140,247 L156,247" stroke-width="5" />
+              </g>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="tray-title">Part yang tersedia — ketuk sesuai urutan</div>
+      <div class="tray" id="tray"></div>
+
+      <div class="game-actions">
+        <button type="button" class="icon-btn" id="backBtn">‹ Pilih Level</button>
+        <button type="button" class="icon-btn" id="restartBtn">Ulangi Level</button>
+      </div>
+    </section>
+
+    <p class="footer-note">YUKE PRODUCT BUILD v1 — rangka game. Foto latar: bengkel perakitan YUKE.</p>
+  </main>
+
+  <!-- Layar sukses -->
+  <div class="win-overlay hidden" id="winOverlay" role="dialog" aria-modal="true" aria-label="Level selesai">
+    <div class="win-card">
+      <h2 id="winTitle">Sepeda Jadi!</h2>
+      <div class="win-stars" id="winStars"></div>
+      <p class="win-stats" id="winStats"></p>
+      <div class="win-btns">
+        <button type="button" class="btn-gold" id="nextBtn" style="margin-top:0;">Level Berikutnya</button>
+        <button type="button" class="btn-secondary" id="replayBtn">Ulangi Level</button>
+        <button type="button" class="btn-secondary" id="levelsBtn">Pilih Level</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    "use strict";
+
+    /* ================= DATA ================= */
+    var PART_INFO = {
+      rangka:      { name: "Rangka" },
+      rodaDepan:   { name: "Roda Depan" },
+      rodaBelakang:{ name: "Roda Belakang" },
+      motor:       { name: "Motor Hub" },
+      baterai:     { name: "Baterai" },
+      controller:  { name: "Controller" },
+      kabel:       { name: "Kabel" },
+      remDepan:    { name: "Rem Depan" },
+      remBelakang: { name: "Rem Belakang" },
+      stang:       { name: "Stang" },
+      jok:         { name: "Jok" },
+      display:     { name: "Display" },
+      lampu:       { name: "Lampu" },
+      standar:     { name: "Standar" }
+    };
+
+    // Urutan = urutan pasang yang benar. par = target waktu (detik) buat 3 bintang.
+    var LEVELS = [
+      { id: "A01",  desc: "City Cruiser", par: 45,  parts: ["rangka","rodaBelakang","rodaDepan","stang","jok","baterai","motor","standar"] },
+      { id: "N01",  desc: "City Lite",    par: 55,  parts: ["rangka","rodaDepan","rodaBelakang","motor","stang","jok","baterai","display","standar"] },
+      { id: "N02",  desc: "City Plus",    par: 60,  parts: ["rangka","rodaBelakang","motor","rodaDepan","stang","jok","display","lampu","baterai","standar"] },
+      { id: "A02",  desc: "Touring",      par: 60,  parts: ["rangka","rodaDepan","rodaBelakang","remDepan","stang","jok","baterai","motor","display","standar"] },
+      { id: "GO2",  desc: "Cargo Mini",   par: 70,  parts: ["rangka","rodaBelakang","motor","rodaDepan","remDepan","remBelakang","stang","jok","baterai","display","standar"] },
+      { id: "G03",  desc: "Sport",        par: 70,  parts: ["rangka","rodaDepan","rodaBelakang","motor","baterai","controller","stang","jok","display","lampu","standar"] },
+      { id: "G05",  desc: "Sport Pro",    par: 80,  parts: ["rangka","rodaBelakang","motor","rodaDepan","remDepan","remBelakang","stang","jok","baterai","controller","display","standar"] },
+      { id: "N08",  desc: "Off-Road",     par: 90,  parts: ["rangka","rodaDepan","rodaBelakang","motor","baterai","controller","kabel","remDepan","remBelakang","stang","jok","display","standar"] },
+      { id: "N07",  desc: "Trail",        par: 90,  parts: ["rangka","rodaBelakang","rodaDepan","remDepan","remBelakang","motor","stang","jok","baterai","controller","kabel","display","lampu"] },
+      { id: "XS01", desc: "Flagship X",   par: 100, parts: ["rangka","rodaDepan","rodaBelakang","motor","baterai","controller","kabel","remDepan","remBelakang","stang","jok","display","lampu","standar"] }
+    ];
+
+    var LS_KEY = "yuke-product-build-v1";
+    var progress = { unlocked: 0, stars: {} }; // unlocked = index level tertinggi yang terbuka
+    try {
+      var saved = JSON.parse(localStorage.getItem(LS_KEY) || "null");
+      if (saved && typeof saved.unlocked === "number") progress = saved;
+    } catch (e) { /* abaikan, pakai default */ }
+
+    function saveProgress() {
+      try { localStorage.setItem(LS_KEY, JSON.stringify(progress)); } catch (e) {}
+    }
+
+    /* ================= SUARA (WebAudio sederhana) ================= */
+    var audioCtx = null;
+    var soundOn = true;
+    function ac() {
+      if (!audioCtx) {
+        try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function tone(freq, dur, type, vol, when) {
+      if (!soundOn) return;
+      var ctx = ac();
+      if (!ctx) return;
+      var t = ctx.currentTime + (when || 0);
+      var o = ctx.createOscillator();
+      var g = ctx.createGain();
+      o.type = type || "sine";
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(vol || 0.12, t);
+      g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+      o.connect(g);
+      g.connect(ctx.destination);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    }
+    function sfxClick()   { tone(620, 0.06, "square", 0.06); }
+    function sfxInstall() { tone(440, 0.08, "sine", 0.12); tone(660, 0.1, "sine", 0.12, 0.07); }
+    function sfxError()   { tone(170, 0.16, "sawtooth", 0.09); }
+    function sfxWin()     { [523, 659, 784, 1046].forEach(function (f, i) { tone(f, 0.16, "sine", 0.13, i * 0.11); }); }
+
+    /* ================= UTIL ================= */
+    function $(id) { return document.getElementById(id); }
+    function fmtTime(sec) {
+      var m = Math.floor(sec / 60);
+      var s = Math.floor(sec % 60);
+      return (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+    }
+    function mulberry32(seed) {
+      return function () {
+        seed |= 0; seed = (seed + 0x6D2B79F5) | 0;
+        var t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function shuffled(arr, seed) {
+      var rnd = mulberry32(seed);
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) {
+        var j = Math.floor(rnd() * (i + 1));
+        var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+      }
+      return a;
+    }
+
+    /* ================= LAYAR ================= */
+    var screenLevels = $("screen-levels");
+    var screenGame = $("screen-game");
+    var installCard = $("installCard");
+
+    function showLevels() {
+      stopTimer();
+      screenGame.classList.add("hidden");
+      screenLevels.classList.remove("hidden");
+      renderLevels();
+      window.scrollTo(0, 0);
+    }
+    function showGame() {
+      screenLevels.classList.add("hidden");
+      screenGame.classList.remove("hidden");
+      window.scrollTo(0, 0);
+    }
+
+    /* Ikon sepeda mini buat kartu level */
+    function miniBikeSVG() {
+      return '<svg class="bike-mini" viewBox="0 0 100 60" aria-hidden="true">' +
+        '<circle cx="22" cy="44" r="13" fill="none" stroke="#fff6e6" stroke-width="3"/>' +
+        '<circle cx="78" cy="44" r="13" fill="none" stroke="#fff6e6" stroke-width="3"/>' +
+        '<path d="M22,44 L48,44 L38,20 L62,20 L78,44 M38,20 L48,44 M62,20 L48,44 M62,20 L70,12 M38,20 L34,12" fill="none" stroke="#f5a623" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="22" cy="44" r="4" fill="#f5a623"/>' +
+        '<circle cx="78" cy="44" r="4" fill="#f5a623"/>' +
+        '</svg>';
+    }
+    function lockSVG() {
+      return '<svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2" fill="#e8d5ae"/><path d="M8,10 V7 a4,4 0 0 1 8,0 v3" fill="none" stroke="#e8d5ae" stroke-width="2.4"/></svg>';
+    }
+    function starsHTML(n) {
+      var out = "";
+      for (var i = 1; i <= 3; i++) out += '<span class="' + (i <= n ? "" : "off") + '">★</span>';
+      return out;
+    }
+
+    function renderLevels() {
+      var grid = $("levelGrid");
+      grid.innerHTML = "";
+      LEVELS.forEach(function (lv, idx) {
+        var unlocked = idx <= progress.unlocked;
+        var st = progress.stars[lv.id] || 0;
+        var card = document.createElement("button");
+        card.type = "button";
+        card.className = "level-card" + (unlocked ? "" : " locked");
+        card.innerHTML = (unlocked ? "" : lockSVG()) +
+          miniBikeSVG() +
+          '<span class="model">' + lv.id + '</span>' +
+          '<span class="desc">' + lv.desc + '</span>' +
+          '<span class="meta">' + lv.parts.length + ' part</span>' +
+          '<span class="stars">' + starsHTML(st) + '</span>' +
+          (unlocked ? "" : '<span class="lock-note">Selesaikan level sebelumnya</span>');
+        if (unlocked) {
+          card.addEventListener("click", function () { sfxClick(); startLevel(idx); });
+        } else {
+          card.addEventListener("click", function () { sfxError(); });
+        }
+        grid.appendChild(card);
+      });
+      var total = 0, max = LEVELS.length * 3;
+      Object.keys(progress.stars).forEach(function (k) { total += progress.stars[k]; });
+      $("totalStars").textContent = "Total bintang: ★ " + total + " / " + max;
+    }
+
+    /* ================= GAMEPLAY ================= */
+    var bikeSvg = $("bikeSvg");
+    var game = null; // { levelIdx, level, order, nextIdx, installed:{}, startedAt, timerId, score, mistakes, finished }
+
+    function stopTimer() {
+      if (game && game.timerId) { clearInterval(game.timerId); game.timerId = null; }
+    }
+    function elapsedSec() {
+      if (!game) return 0;
+      return (Date.now() - game.startedAt) / 1000;
+    }
+
+    function startLevel(idx) {
+      stopTimer();
+      var lv = LEVELS[idx];
+      game = {
+        levelIdx: idx,
+        level: lv,
+        order: lv.parts.slice(),
+        nextIdx: 0,
+        installed: {},
+        startedAt: Date.now(),
+        timerId: null,
+        score: 0,
+        mistakes: 0,
+        finished: false
+      };
+      bikeSvg.classList.remove("test");
+      // reset semua part: hanya part level ini yang tampil (sisanya disembunyikan)
+      Array.prototype.forEach.call(bikeSvg.querySelectorAll(".part"), function (g) {
+        g.classList.remove("installed", "next", "pop");
+        if (lv.parts.indexOf(g.dataset.part) === -1) {
+          g.classList.add("unused");
+        } else {
+          g.classList.remove("unused");
+        }
+      });
+      // nomor urut di badge ghost sesuai urutan level ini
+      lv.parts.forEach(function (key, i) {
+        var g = bikeSvg.querySelector('.part[data-part="' + key + '"]');
+        if (!g) return;
+        var num = g.querySelector(".badge-num");
+        if (num) num.textContent = String(i + 1);
+      });
+      $("hudModel").textContent = lv.id;
+      $("hudScore").textContent = "0";
+      $("hudTime").textContent = "00:00";
+      $("progressFill").style.width = "0%";
+      renderTray();
+      markNext();
+      setHint("Pasang dulu: " + PART_INFO[lv.parts[0]].name + " (no. 1)", false);
+      showGame();
+      game.timerId = setInterval(function () {
+        if (game && !game.finished) $("hudTime").textContent = fmtTime(elapsedSec());
+      }, 250);
+    }
+
+    function renderTray() {
+      var tray = $("tray");
+      tray.innerHTML = "";
+      // tampil acak (seed per level) supaya pemain cari part-nya, bukan hafal posisi
+      var displayOrder = shuffled(game.order, 1000 + game.levelIdx * 77);
+      displayOrder.forEach(function (key) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "part-btn";
+        b.dataset.part = key;
+        b.textContent = PART_INFO[key].name;
+        b.addEventListener("click", function () { onPartTap(key, b); });
+        tray.appendChild(b);
+      });
+    }
+
+    function markNext() {
+      Array.prototype.forEach.call(bikeSvg.querySelectorAll(".part"), function (g) {
+        g.classList.remove("next");
+      });
+      if (game.nextIdx < game.order.length) {
+        var key = game.order[game.nextIdx];
+        var g = bikeSvg.querySelector('.part[data-part="' + key + '"]');
+        if (g) g.classList.add("next");
+      }
+    }
+
+    function setHint(text, isErr) {
+      var h = $("hintText");
+      h.textContent = text;
+      h.classList.toggle("err", !!isErr);
+    }
+
+    function onPartTap(key, btn) {
+      if (!game || game.finished) return;
+      if (game.installed[key]) return;
+      var expected = game.order[game.nextIdx];
+      if (key === expected) {
+        installPart(key, btn);
+      } else {
+        game.mistakes++;
+        sfxError();
+        btn.classList.remove("shake");
+        void btn.offsetWidth; // restart animasi
+        btn.classList.add("shake");
+        setTimeout(function () { btn.classList.remove("shake"); }, 450);
+        setHint("Bukan itu! Sekarang pasang: " + PART_INFO[expected].name + " (no. " + (game.nextIdx + 1) + ")", true);
+      }
+    }
+
+    function installPart(key, btn) {
+      var g = bikeSvg.querySelector('.part[data-part="' + key + '"]');
+      if (!g) return;
+      g.classList.remove("next");
+      g.classList.add("installed", "pop");
+      game.installed[key] = true;
+      game.nextIdx++;
+      game.score += 100;
+      sfxInstall();
+      if (btn) {
+        btn.classList.add("done");
+        btn.textContent = "✓ " + PART_INFO[key].name;
+        btn.disabled = true;
+      }
+      $("hudScore").textContent = String(game.score);
+      $("progressFill").style.width = Math.round((game.nextIdx / game.order.length) * 100) + "%";
+      if (game.nextIdx >= game.order.length) {
+        finishLevel();
+      } else {
+        markNext();
+        var nextKey = game.order[game.nextIdx];
+        setHint("Lanjut: " + PART_INFO[nextKey].name + " (no. " + (game.nextIdx + 1) + ")", false);
+      }
+    }
+
+    function starsFor(secs, par) {
+      if (secs <= par) return 3;
+      if (secs <= par * 1.6) return 2;
+      return 1;
+    }
+
+    function finishLevel() {
+      game.finished = true;
+      stopTimer();
+      setHint("Tes jalan... cek semua part berfungsi!", false);
+      var secs = elapsedSec();
+      var lv = game.level;
+      var stars = starsFor(secs, lv.par);
+      var bonus = Math.max(0, Math.round((lv.par * 1.6 - secs) * 5));
+      game.score += bonus;
+      $("hudScore").textContent = String(game.score);
+      // animasi tes: display nyala, roda muter, sepeda jalan sebentar
+      bikeSvg.classList.add("test");
+      sfxWin();
+      // simpan progres
+      if (stars > (progress.stars[lv.id] || 0)) progress.stars[lv.id] = stars;
+      if (game.levelIdx >= progress.unlocked && game.levelIdx + 1 < LEVELS.length) {
+        progress.unlocked = game.levelIdx + 1;
+      }
+      saveProgress();
+      var hasNext = game.levelIdx + 1 < LEVELS.length;
+      setTimeout(function () {
+        $("winTitle").textContent = lv.id + " Selesai Dirakit!";
+        var starsHtml = "";
+        for (var i = 1; i <= 3; i++) starsHtml += '<span class="' + (i <= stars ? "" : "off") + '">★</span>';
+        $("winStars").innerHTML = starsHtml;
+        $("winStats").innerHTML =
+          "Model: <b>" + lv.id + " — " + lv.desc + "</b><br>" +
+          "Waktu: <b>" + fmtTime(secs) + "</b> (target 3★: " + fmtTime(lv.par) + ")<br>" +
+          "Part terpasang: <b>" + lv.parts.length + "/" + lv.parts.length + "</b> · Salah ketuk: <b>" + game.mistakes + "</b><br>" +
+          "Skor: <b>" + game.score + "</b> (bonus waktu +" + bonus + ")";
+        var nb = $("nextBtn");
+        nb.textContent = hasNext ? "Level Berikutnya: " + LEVELS[game.levelIdx + 1].id : "Kembali ke Pilih Level";
+        nb.dataset.hasNext = hasNext ? "1" : "0";
+        $("winOverlay").classList.remove("hidden");
+        renderLevels();
+      }, 1600);
+    }
+
+    /* ================= TOMBOL & EVENT ================= */
+    $("splashPlay").addEventListener("click", function () {
+      sfxClick();
+      $("splash").classList.add("hide");
+      setTimeout(function () { $("splash").classList.add("hidden"); }, 500);
+      showLevels();
+    });
+    $("soundBtn").addEventListener("click", function () {
+      soundOn = !soundOn;
+      this.textContent = soundOn ? "Suara: Nyala" : "Suara: Mati";
+      if (soundOn) sfxClick();
+    });
+    $("backBtn").addEventListener("click", function () { sfxClick(); showLevels(); });
+    $("restartBtn").addEventListener("click", function () { sfxClick(); startLevel(game.levelIdx); });
+    $("replayBtn").addEventListener("click", function () {
+      sfxClick();
+      $("winOverlay").classList.add("hidden");
+      startLevel(game.levelIdx);
+    });
+    $("levelsBtn").addEventListener("click", function () {
+      sfxClick();
+      $("winOverlay").classList.add("hidden");
+      showLevels();
+    });
+    $("nextBtn").addEventListener("click", function () {
+      sfxClick();
+      $("winOverlay").classList.add("hidden");
+      if (this.dataset.hasNext === "1" && game.levelIdx + 1 < LEVELS.length) {
+        startLevel(game.levelIdx + 1);
+      } else {
+        showLevels();
+      }
+    });
+
+    /* ================= PWA: install prompt + service worker ================= */
+    var deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      deferredPrompt = e;
+      installCard.classList.remove("hidden");
+    });
+    $("installBtn").addEventListener("click", function () {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      deferredPrompt.userChoice.then(function () {
+        deferredPrompt = null;
+        installCard.classList.add("hidden");
+      });
+    });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function () {
+        navigator.serviceWorker.register("sw.js").catch(function () {
+          /* gagal daftar SW tidak masalah — game tetap jalan online */
+        });
+      });
+    }
+
+    renderLevels();
+  </script>
+</body>
+</html>
